@@ -15,7 +15,10 @@ const class_validator_1 = require("class-validator");
 class UpdateRegionDto {
     name;
     description;
-    location;
+    state;
+    municipalities;
+    biome;
+    geographicReference;
     peopleIds;
 }
 exports.UpdateRegionDto = UpdateRegionDto;
@@ -29,8 +32,24 @@ __decorate([
 ], UpdateRegionDto.prototype, "description", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
-], UpdateRegionDto.prototype, "location", void 0);
+], UpdateRegionDto.prototype, "state", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], UpdateRegionDto.prototype, "municipalities", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateRegionDto.prototype, "biome", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateRegionDto.prototype, "geographicReference", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),

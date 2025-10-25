@@ -18,7 +18,7 @@ import { CreateTerminologyDto } from './dtos/create-terminology.dto';
 import { UpdateTerminologyDto } from './dtos/update-terminology.dto';
 import { TerminologiesService } from './terminologies.service';
 
-@UseGuards(JwtAuthGuard)
+//@UseGuards(JwtAuthGuard)
 @Controller('terminologies')
 export class TerminologiesController {
   constructor(private terminologiesService: TerminologiesService) {}
@@ -40,15 +40,15 @@ export class TerminologiesController {
     return terminology;
   }
 
-  @Post('create')
-  @UseGuards(RolesGuard)
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async create(@Body() data: CreateTerminologyDto) {
     return await this.terminologiesService.create(data);
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async patch(@Param('id') id: string, @Body() data: UpdateTerminologyDto) {
     const numericId = parseInt(id, 10);
@@ -58,8 +58,8 @@ export class TerminologiesController {
     return await this.terminologiesService.update(numericId, data);
   }
 
-  @Put('update/:id')
-  @UseGuards(RolesGuard)
+  @Put(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async update(@Param('id') id: string, @Body() data: UpdateTerminologyDto) {
     const numericId = parseInt(id, 10);
@@ -69,8 +69,8 @@ export class TerminologiesController {
     return await this.terminologiesService.update(numericId, data);
   }
 
-  @Delete('delete/:id')
-  @UseGuards(RolesGuard)
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async remove(@Param('id') id: string) {
     const numericId = parseInt(id, 10);

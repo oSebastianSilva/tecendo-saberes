@@ -16,10 +16,10 @@ class UpdatePeopleDto {
     name;
     description;
     estimatedPopulation;
-    aspectsIds;
-    languagesIds;
-    regionsIds;
-    terminologiesIds;
+    aspectIds;
+    languageIds;
+    regionIds;
+    terminologyIds;
 }
 exports.UpdatePeopleDto = UpdatePeopleDto;
 __decorate([
@@ -41,26 +41,26 @@ __decorate([
     (0, class_validator_1.IsNumber)({}, { each: true }),
     (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Array)
-], UpdatePeopleDto.prototype, "aspectsIds", void 0);
+], UpdatePeopleDto.prototype, "aspectIds", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.IsNumber)({}, { each: true }),
     (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Array)
-], UpdatePeopleDto.prototype, "languagesIds", void 0);
+], UpdatePeopleDto.prototype, "languageIds", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.IsNumber)({}, { each: true }),
     (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Array)
-], UpdatePeopleDto.prototype, "regionsIds", void 0);
+], UpdatePeopleDto.prototype, "regionIds", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.IsNumber)({}, { each: true }),
     (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Array)
-], UpdatePeopleDto.prototype, "terminologiesIds", void 0);
+], UpdatePeopleDto.prototype, "terminologyIds", void 0);
 //# sourceMappingURL=update-people.dto.js.map

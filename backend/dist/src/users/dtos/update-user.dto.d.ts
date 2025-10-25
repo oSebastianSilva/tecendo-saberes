@@ -1,6 +1,5 @@
-export declare class UpdateUserDto {
-    name?: string;
-    dateBirth?: string;
-    email?: string;
-    password?: string;
+import { CreateUserDto } from './create-user.dto';
+declare const UpdateUserDto_base: import("@nestjs/mapped-types").MappedType<Partial<CreateUserDto>>;
+export declare class UpdateUserDto extends UpdateUserDto_base {
 }
+export {};

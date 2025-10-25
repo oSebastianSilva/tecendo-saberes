@@ -18,6 +18,7 @@ const client_1 = require("@prisma/client");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const roles_decorator_1 = require("../auth/roles.decorator");
 const roles_guard_1 = require("../auth/roles.guard");
+const admin_update_dto_1 = require("./dtos/admin-update.dto");
 const create_user_dto_1 = require("./dtos/create-user.dto");
 const update_user_dto_1 = require("./dtos/update-user.dto");
 const users_service_1 = require("./users.service");
@@ -26,97 +27,94 @@ let UsersController = class UsersController {
     constructor(usersService) {
         this.usersService = usersService;
     }
-    async findAll() {
-        return await this.usersService.get();
+    getProfile(req) {
+        return req.user;
     }
-    async find(id) {
-        const numericId = parseInt(id, 10);
-        if (isNaN(numericId)) {
-            throw new common_1.BadRequestException('Invalid ID');
+    findOneById(id) {
+        return this.usersService.findOne({ id });
+    }
+    updateProfile(req, updateUserDto) {
+        const userId = req.user.sub;
+        return this.usersService.update(userId, updateUserDto);
+    }
+    findAll() {
+        return this.usersService.findAll();
+    }
+    create(createUserDto) {
+        return this.usersService.create(createUserDto);
+    }
+    update(id, adminUpdateUserDto, req) {
+        const loggedInUserId = req.user.sub;
+        if (id === loggedInUserId && adminUpdateUserDto.role) {
+            throw new common_1.ForbiddenException('Administradores não podem alterar o próprio cargo.');
         }
-        const user = await this.usersService.find({ id: numericId });
-        return user;
+        return this.usersService.update(id, adminUpdateUserDto);
     }
-    async create(data) {
-        return await this.usersService.create(data);
-    }
-    async patch(id, data) {
-        const numericId = parseInt(id, 10);
-        if (isNaN(numericId)) {
-            throw new common_1.BadRequestException('ID inválido');
-        }
-        return await this.usersService.update(numericId, data);
-    }
-    async update(id, data) {
-        const numericId = parseInt(id, 10);
-        if (isNaN(numericId)) {
-            throw new common_1.BadRequestException('Invalid ID');
-        }
-        return await this.usersService.update(numericId, data);
-    }
-    async remove(id) {
-        const numericId = parseInt(id, 10);
-        if (isNaN(numericId)) {
-            throw new common_1.BadRequestException('Invalid ID');
-        }
-        return await this.usersService.delete(numericId);
+    remove(id) {
+        return this.usersService.remove(id);
     }
 };
 exports.UsersController = UsersController;
+__decorate([
+    (0, common_1.Get)('profile/me'),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "getProfile", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "findOneById", null);
+__decorate([
+    (0, common_1.Patch)('profile/me'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, update_user_dto_1.UpdateUserDto]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "updateProfile", null);
 __decorate([
     (0, common_1.Get)(),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
+    __metadata("design:returntype", void 0)
 ], UsersController.prototype, "findAll", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
-    __param(0, (0, common_1.Param)('id')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", Promise)
-], UsersController.prototype, "find", null);
-__decorate([
-    (0, common_1.Post)('create'),
+    (0, common_1.Post)(),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_user_dto_1.CreateUserDto]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:returntype", void 0)
 ], UsersController.prototype, "create", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
-    __param(0, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, update_user_dto_1.UpdateUserDto]),
-    __metadata("design:returntype", Promise)
-], UsersController.prototype, "patch", null);
-__decorate([
-    (0, common_1.Put)('update/:id'),
-    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
-    (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
-    __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, update_user_dto_1.UpdateUserDto]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Number, admin_update_dto_1.AdminUpdateUserDto, Object]),
+    __metadata("design:returntype", void 0)
 ], UsersController.prototype, "update", null);
 __decorate([
-    (0, common_1.Delete)('delete/:id'),
+    (0, common_1.Delete)(':id'),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
-    __param(0, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
 ], UsersController.prototype, "remove", null);
 exports.UsersController = UsersController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),

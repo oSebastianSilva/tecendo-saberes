@@ -32,7 +32,7 @@ type OriginalPeople = {
   estimatedPopulation: number;
   createdAt: string;
   updatedAt: string;
-  aspects: CulturalAspect[];
+  culturalAspects: CulturalAspect[];
   languages: Language[];
   regions: Region[];
   terminologies: Terminology[];
@@ -42,10 +42,10 @@ interface OriginalPeopleFormState {
   name: string;
   description: string;
   estimatedPopulation: number;
-  aspectsIds: number[];
-  languagesIds: number[];
-  regionsIds: number[];
-  terminologiesIds: number[];
+  aspectIds: number[];
+  languageIds: number[];
+  regionIds: number[];
+  terminologyIds: number[];
 }
 
 interface OriginalPeopleFormProps {
@@ -67,10 +67,10 @@ export default function OriginalPeopleForm({
     name: initialData?.name || "",
     estimatedPopulation: initialData?.estimatedPopulation || 0,
     description: initialData?.description || "",
-    aspectsIds: initialData?.aspects.map((a) => a.id) || [],
-    languagesIds: initialData?.languages.map((l) => l.id) || [],
-    regionsIds: initialData?.regions.map((r) => r.id) || [],
-    terminologiesIds: initialData?.terminologies.map((t) => t.id) || [],
+    aspectIds: initialData?.culturalAspects.map((a) => a.id) || [],
+    languageIds: initialData?.languages.map((l) => l.id) || [],
+    regionIds: initialData?.regions.map((r) => r.id) || [],
+    terminologyIds: initialData?.terminologies.map((t) => t.id) || [],
   });
 
   const [availableAspects, setAvailableAspects] = useState<CulturalAspect[]>(
@@ -174,10 +174,10 @@ export default function OriginalPeopleForm({
     const id = parseInt(e.target.value, 10);
 
     const keyMap = {
-      aspect: "aspectsIds",
-      lang: "languagesIds",
-      region: "regionsIds",
-      term: "terminologiesIds",
+      aspect: "aspectIds",
+      lang: "languageIds",
+      region: "regionIds",
+      term: "terminologyIds",
     } as const;
 
     const key = keyMap[type];
@@ -244,14 +244,14 @@ export default function OriginalPeopleForm({
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const filteredLanguage = availableLanguages
-    .filter((name) =>
-      name.name.toLowerCase().includes(aspectSearchTerm.toLowerCase())
+    .filter((l) =>
+      l.name.toLowerCase().includes(languageSearchTerm.toLowerCase())
     )
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const filteredRegion = availableRegions
     .filter((name) =>
-      name.name.toLowerCase().includes(aspectSearchTerm.toLowerCase())
+      name.name.toLowerCase().includes(regionSearchTerm.toLowerCase())
     )
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -367,7 +367,7 @@ export default function OriginalPeopleForm({
                             type="checkbox"
                             id={`aspect-${aspect.id}`}
                             value={aspect.id}
-                            checked={formState.aspectsIds.includes(aspect.id)}
+                            checked={formState.aspectIds.includes(aspect.id)}
                             onChange={(e) => handleCheckboxChange(e, "aspect")}
                           />
                           <label
@@ -425,7 +425,7 @@ export default function OriginalPeopleForm({
                             type="checkbox"
                             id={`lang-${lang.id}`}
                             value={lang.id}
-                            checked={formState.languagesIds.includes(lang.id)}
+                            checked={formState.languageIds.includes(lang.id)}
                             onChange={(e) => handleCheckboxChange(e, "lang")}
                           />
                           <label
@@ -483,7 +483,7 @@ export default function OriginalPeopleForm({
                             type="checkbox"
                             id={`region-${region.id}`}
                             value={region.id}
-                            checked={formState.regionsIds.includes(region.id)}
+                            checked={formState.regionIds.includes(region.id)}
                             onChange={(e) => handleCheckboxChange(e, "region")}
                           />
                           <label
@@ -545,9 +545,7 @@ export default function OriginalPeopleForm({
                             type="checkbox"
                             id={`term-${term.id}`}
                             value={term.id}
-                            checked={formState.terminologiesIds.includes(
-                              term.id
-                            )}
+                            checked={formState.terminologyIds.includes(term.id)}
                             onChange={(e) => handleCheckboxChange(e, "term")}
                           />
                           <label

@@ -41,21 +41,18 @@ export default function CulturalAspectsPage() {
     try {
       const token = localStorage.getItem("token");
 
-      if (!token) {
-        setError("Você precisa estar logado para acessar este conteúdo.");
-        setLoading(false);
-        return;
+      const headers: HeadersInit = {
+        "Content-Type": "application/json",
+      };
+
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
       }
 
       const res = await fetch("http://localhost:4000/cultural-aspects", {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers,
         cache: "no-store",
       });
-
-      if (handleAuthError(res.status, router)) return;
 
       if (!res.ok) {
         let errorMessage = `Falha ao carregar aspectos culturais (Status: ${res.status})`;
@@ -80,7 +77,7 @@ export default function CulturalAspectsPage() {
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     fetchCulturalAspects();
@@ -140,6 +137,12 @@ export default function CulturalAspectsPage() {
     setEditingAspect(null);
   };
 
+  const filteredAspects = aspects.filter(
+    (aspect) =>
+      aspect.name.toLowerCase().includes(mainSearchTerm.toLowerCase()) ||
+      aspect.description.toLowerCase().includes(mainSearchTerm.toLowerCase())
+  );
+
   if (loading) {
     return (
       <div className="container d-flex flex-column align-items-center justify-content-center vh-100 text-primary">
@@ -157,28 +160,28 @@ export default function CulturalAspectsPage() {
 
   if (error) {
     return (
-      <div className="container w-100 min-vh-100 pt-5 mt-5">
-        <div className="alert alert-info shadow-sm" role="alert">
-          <h4 className="alert-heading mb-3">
-            <i className="bi bi-emoji-astonished me-2 fs-5"></i>
-            Sessão não iniciada...
-          </h4>
-          <p className="mb-0">{error}</p>
-          <hr className="my-2" />
-          <p className="mb-0">
-            Por favor, verifique sua conexão ou se você está logado. Se o
-            problema persistir, tente novamente mais tarde.
+      <div className="container d-flex flex-column justify-content-center align-items-center min-vh-100 text-center px-3">
+        <div
+          className="alert alert-warning shadow rounded-4 p-5 w-100"
+          style={{ maxWidth: "600px" }}
+        >
+          <div className="mb-3">
+            <i className="bi bi-exclamation-diamond-fill fs-1 text-warning"></i>
+          </div>
+          <h3 className="fw-bold mb-3">Ocorreu um erro inesperado...</h3>
+          <p className="text-muted mb-4">
+            Não foi possível carregar as informações no momento. Verifique sua
+            conexão ou tente novamente mais tarde.
           </p>
+          <div className="border rounded-3 p-3 text-start">
+            <p className="mb-0 small text-muted">
+              <strong>Detalhes técnicos:</strong> {error}
+            </p>
+          </div>
         </div>
       </div>
     );
   }
-
-  const filteredAspects = aspects.filter(
-    (aspect) =>
-      aspect.name.toLowerCase().includes(mainSearchTerm.toLowerCase()) ||
-      aspect.description.toLowerCase().includes(mainSearchTerm.toLowerCase())
-  );
 
   return (
     <div className="container min-vh-100 py-5 mt-5">
@@ -203,20 +206,13 @@ export default function CulturalAspectsPage() {
       {/* Botão de "Novo" e campo de pesquisa */}
       <div className="mt-5 d-flex justify-content-between align-items-center gap-3">
         <div className="flex-grow-1">
-          {aspects.length > 0 && (
-            <>
-              <span className="input-group-text bg-body">
-                <i className="bi bi-search"></i>
-              </span>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Pesquisar por nome ou descrição..."
-                value={mainSearchTerm}
-                onChange={(e) => setMainSearchTerm(e.target.value)}
-              />
-            </>
-          )}
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Pesquisar por nome ou descrição..."
+            value={mainSearchTerm}
+            onChange={(e) => setMainSearchTerm(e.target.value)}
+          />
         </div>
         {isAdmin && !showCreateForm && !editingAspect && (
           <button
@@ -235,13 +231,22 @@ export default function CulturalAspectsPage() {
       <div className="row row-cols-1 row-cols-md-1 row-cols-lg-3 g-4 mt-2">
         {/* Mensagem para quando não há aspectos */}
         {filteredAspects.length === 0 && !loading && (
-          <div className="col-12 w-100 mt-4">
-            <div className="alert alert-info text-center">
-              <i className="bi bi-info-circle me-2 fs-6"></i>
-              {mainSearchTerm
-                ? "Nenhum aspecto cultural encontrado para sua busca."
-                : "Nenhum aspecto cultural cadastrado ainda."}
-            </div>
+          <div className="col-12 w-100 text-muted">
+            {mainSearchTerm ? (
+              <div className="text-center py-4">
+                <i className="bi bi-question-square fs-1"></i>
+                <h4 className="mt-3">Nenhum aspecto cultural encontrado.</h4>
+                <p>Tente ajustar os termos da sua busca se necessário.</p>
+              </div>
+            ) : (
+              <div className="text-center py-4">
+                <i className="bi bi-exclamation-square fs-1"></i>
+                <h4 className="mt-3">
+                  Nenhum aspecto cultural cadastrado ainda.
+                </h4>
+                <p>Novos serão adicionados em breve.</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -294,13 +299,12 @@ export default function CulturalAspectsPage() {
               </div>
 
               {/* Card Footer */}
-              {isAdmin && (
-                <div className="card-footer text-end bg-light border-0 d-flex justify-content-between align-items-center">
-                  <small className="text-muted">
-                    Atualizado em:{" "}
-                    {new Date(aspect.updatedAt).toLocaleDateString("pt-BR")}
-                  </small>
-
+              <div className="card-footer text-end border-0 d-flex justify-content-between align-items-center">
+                <small className="text-muted">
+                  Atualizado em:{" "}
+                  {new Date(aspect.updatedAt).toLocaleDateString("pt-BR")}
+                </small>
+                {isAdmin && (
                   <div>
                     {/* Botão de Edit */}
                     <button
@@ -321,8 +325,8 @@ export default function CulturalAspectsPage() {
                       <i className="bi bi-trash"></i>
                     </button>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         ))}

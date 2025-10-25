@@ -28,10 +28,12 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body() data: LoginDto) {
-    const user = await this.authService.signIn(data.email, data.password);
-    if (!user) {
+    const result = await this.authService.signIn(data.email, data.password);
+
+    if (!result) {
       throw new UnauthorizedException('Credenciais inválidas');
     }
-    return this.authService.signIn(data.email, data.password);
+
+    return result;
   }
 }

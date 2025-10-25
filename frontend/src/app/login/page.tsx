@@ -25,10 +25,8 @@ export default function SignIn() {
         const data = await res.json();
 
         const token = data.access_token;
-        const role = data.user?.role || null;
-        const username = data.user?.username || null;
 
-        login(token, role, username);
+        await login(token);
         router.push("/");
       } else {
         const errorData = await res.json();
@@ -50,9 +48,16 @@ export default function SignIn() {
         className="bg-gray-800 p-5 rounded shadow"
         style={{ width: "100%", maxWidth: "400px" }}
       >
-        <h3 className="mb-4 text-center fw-bold">Fazer login</h3>
+        <h3 className="mb-4 text-center fw-bold">
+          <i className="bi bi-person-lock me-2"></i>
+          Fazer Login
+        </h3>
+        <hr />
 
-        <div className="mb-3">
+        <div className="mb-2">
+          <label htmlFor="email" className="form-label text-dark-emphasis">
+            Email
+          </label>
           <input
             type="email"
             className="form-control border-secondary"
@@ -64,33 +69,34 @@ export default function SignIn() {
           />
         </div>
 
-        <div className="mb-3">
+        <div className="mb-4">
+          <label htmlFor="password" className="form-label text-dark-emphasis">
+            Senha
+          </label>
           <input
             type="password"
             className="form-control border-secondary"
             id="password"
-            placeholder="Senha"
+            placeholder="Sua senha de 8 dígitos"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
         </div>
 
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="remember" />
-            <label className="form-check-label" htmlFor="remember">
-              Lembre-me
-            </label>
-          </div>
-          <Link href="#" className="text-decoration-none text-primary">
-            Esqueceu a senha?
-          </Link>
-        </div>
-
         <button type="submit" className="btn btn-primary w-100 mb-3">
           ENTRAR
         </button>
+
+        <div className="d-flex justify-content-end align-items-center mb-4">
+          <Link
+            href="/forgot-password"
+            className="text-decoration-none text-primary"
+          >
+            <i className="bi bi-exclamation-circle me-1"></i>
+            Esqueci a senha
+          </Link>
+        </div>
 
         <p className="text-center mb-2">
           Não está registrado?{" "}
@@ -98,14 +104,6 @@ export default function SignIn() {
             Cadastre-se
           </Link>
         </p>
-
-        <p className="text-center mb-2">ou entre com:</p>
-
-        <div className="d-flex justify-content-center gap-4 fs-4">
-          <i className="bi bi-facebook"></i>
-          <i className="bi bi-google"></i>
-          <i className="bi bi-github"></i>
-        </div>
       </form>
     </div>
   );

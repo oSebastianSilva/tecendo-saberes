@@ -11,40 +11,60 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
+const bcrypt = require("bcrypt");
 const prisma_service_1 = require("../prisma/prisma.service");
 let UsersService = class UsersService {
     prisma;
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async get() {
-        return this.prisma.user.findMany();
+    async findAll() {
+        return this.prisma.user.findMany({
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                dateBirth: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+        });
     }
-    async find(where) {
-        const user = await this.prisma.user.findUnique({ where });
-        return user;
-    }
-    async findOneOrThrow(where) {
+    async findOne(where) {
         const user = await this.prisma.user.findUnique({ where });
         if (!user) {
-            throw new common_1.NotFoundException('User not found');
+            throw new common_1.NotFoundException('Usuário não encontrado.');
         }
-        return user;
+        const { password, ...result } = user;
+        return result;
+    }
+    async findByEmailWithPassword(email) {
+        return this.prisma.user.findUnique({ where: { email } });
     }
     async create(data) {
-        return this.prisma.user.create({ data });
+        const hashedPassword = await bcrypt.hash(data.password, 10);
+        return this.prisma.user.create({
+            data: {
+                ...data,
+                password: hashedPassword,
+            },
+        });
     }
     async update(id, data) {
-        const existing = await this.findOneOrThrow({ id });
-        console.log(existing);
-        return this.prisma.user.update({
+        await this.findOne({ id });
+        if (data.password) {
+            data.password = await bcrypt.hash(data.password, 10);
+        }
+        const updatedUser = await this.prisma.user.update({
             where: { id },
             data,
         });
+        const { password, ...result } = updatedUser;
+        return result;
     }
-    async delete(id) {
-        const existing = await this.findOneOrThrow({ id });
-        console.log(existing);
+    async remove(id) {
+        await this.findOne({ id });
         return this.prisma.user.delete({
             where: { id },
         });

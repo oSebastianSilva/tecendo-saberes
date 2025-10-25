@@ -18,7 +18,6 @@ import { CulturalAspectsService } from './aspect.service';
 import { CreateAspectDto } from './dtos/create-aspect.dto';
 import { UpdateAspectDto } from './dtos/update-aspect.dto';
 
-@UseGuards(JwtAuthGuard)
 @Controller('cultural-aspects')
 export class CulturalAspectsController {
   constructor(private culturalAspectsService: CulturalAspectsService) {}
@@ -40,15 +39,15 @@ export class CulturalAspectsController {
     return aspect;
   }
 
-  @Post('create')
-  @UseGuards(RolesGuard)
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async create(@Body() data: CreateAspectDto) {
     return await this.culturalAspectsService.create(data);
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async patch(@Param('id') id: string, @Body() data: UpdateAspectDto) {
     const numericId = parseInt(id, 10);
@@ -59,7 +58,7 @@ export class CulturalAspectsController {
   }
 
   @Put(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async update(@Param('id') id: string, @Body() data: UpdateAspectDto) {
     const numericId = parseInt(id, 10);
@@ -70,7 +69,7 @@ export class CulturalAspectsController {
   }
 
   @Delete(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async remove(@Param('id') id: string) {
     const numericId = parseInt(id, 10);

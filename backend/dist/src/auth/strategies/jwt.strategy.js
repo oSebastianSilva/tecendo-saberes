@@ -11,36 +11,37 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.JwtStrategy = void 0;
 const common_1 = require("@nestjs/common");
-const config_1 = require("@nestjs/config");
 const passport_1 = require("@nestjs/passport");
 const passport_jwt_1 = require("passport-jwt");
 const users_service_1 = require("../../users/users.service");
 let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(passport_jwt_1.Strategy) {
-    configService;
     usersService;
-    constructor(configService, usersService) {
+    constructor(usersService) {
+        const secret = process.env.JWT_SECRET;
+        if (!secret) {
+            throw new Error('Chave secreta JWT (JWT_SECRET) não foi definida no arquivo .env');
+        }
         super({
             jwtFromRequest: passport_jwt_1.ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: configService.getOrThrow('JWT_SECRET'),
+            secretOrKey: secret,
         });
-        this.configService = configService;
         this.usersService = usersService;
     }
     async validate(payload) {
-        console.log('JWT Payload recebido na estratégia:', payload);
-        const user = await this.usersService.find({ id: payload.sub });
+        const user = await this.usersService.findOne({ id: payload.sub });
         if (!user) {
-            console.log('Usuário não encontrado na estratégia JWT para ID:', payload.sub);
-            throw new common_1.UnauthorizedException('Usuário não autenticado.');
+            throw new common_1.UnauthorizedException('Token inválido ou usuário não existe mais.');
         }
-        return { id: user.id, email: user.email, role: payload.role };
+        return {
+            ...user,
+            sub: payload.sub,
+        };
     }
 };
 exports.JwtStrategy = JwtStrategy;
 exports.JwtStrategy = JwtStrategy = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [config_1.ConfigService,
-        users_service_1.UsersService])
+    __metadata("design:paramtypes", [users_service_1.UsersService])
 ], JwtStrategy);
 //# sourceMappingURL=jwt.strategy.js.map

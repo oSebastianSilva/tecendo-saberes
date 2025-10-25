@@ -19,6 +19,7 @@ const region_module_1 = require("./modules/regions/region.module");
 const terminologies_module_1 = require("./modules/terminologies/terminologies.module");
 const prisma_module_1 = require("./prisma/prisma.module");
 const users_module_1 = require("./users/users.module");
+const password_reset_module_1 = require("./password-reset/password-reset.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -34,6 +35,7 @@ exports.AppModule = AppModule = __decorate([
             region_module_1.RegionsModule,
             terminologies_module_1.TerminologiesModule,
             users_module_1.UsersModule,
+            password_reset_module_1.PasswordResetModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

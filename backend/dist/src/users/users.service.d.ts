@@ -5,10 +5,10 @@ import { UpdateUserDto } from './dtos/update-user.dto';
 export declare class UsersService {
     private prisma;
     constructor(prisma: PrismaService);
-    get(): Promise<User[]>;
-    find(where: Prisma.UserWhereUniqueInput): Promise<User | null>;
-    findOneOrThrow(where: Prisma.UserWhereUniqueInput): Promise<User>;
+    findAll(): Promise<Omit<User, 'password'>[]>;
+    findOne(where: Prisma.UserWhereUniqueInput): Promise<Omit<User, 'password'>>;
+    findByEmailWithPassword(email: string): Promise<User | null>;
     create(data: CreateUserDto): Promise<User>;
-    update(id: number, data: UpdateUserDto): Promise<User>;
-    delete(id: number): Promise<User>;
+    update(id: number, data: UpdateUserDto): Promise<Omit<User, 'password'>>;
+    remove(id: number): Promise<User>;
 }

@@ -10,7 +10,10 @@ export declare class RegionsController {
         createdAt: Date;
         updatedAt: Date;
         description: string;
-        location: string;
+        state: string;
+        municipalities: string;
+        geographicReference: string | null;
+        biome: string | null;
     }[]>;
     find(id: string): Promise<{
         id: number;
@@ -18,7 +21,10 @@ export declare class RegionsController {
         createdAt: Date;
         updatedAt: Date;
         description: string;
-        location: string;
+        state: string;
+        municipalities: string;
+        geographicReference: string | null;
+        biome: string | null;
     }>;
     create(data: CreateRegionDto): Promise<{
         id: number;
@@ -26,7 +32,10 @@ export declare class RegionsController {
         createdAt: Date;
         updatedAt: Date;
         description: string;
-        location: string;
+        state: string;
+        municipalities: string;
+        geographicReference: string | null;
+        biome: string | null;
     }>;
     patch(id: string, data: UpdateRegionDto): Promise<{
         id: number;
@@ -34,7 +43,10 @@ export declare class RegionsController {
         createdAt: Date;
         updatedAt: Date;
         description: string;
-        location: string;
+        state: string;
+        municipalities: string;
+        geographicReference: string | null;
+        biome: string | null;
     }>;
     update(id: string, data: UpdateRegionDto): Promise<{
         id: number;
@@ -42,7 +54,10 @@ export declare class RegionsController {
         createdAt: Date;
         updatedAt: Date;
         description: string;
-        location: string;
+        state: string;
+        municipalities: string;
+        geographicReference: string | null;
+        biome: string | null;
     }>;
     remove(id: string): Promise<{
         id: number;
@@ -50,6 +65,9 @@ export declare class RegionsController {
         createdAt: Date;
         updatedAt: Date;
         description: string;
-        location: string;
+        state: string;
+        municipalities: string;
+        geographicReference: string | null;
+        biome: string | null;
     }>;
 }

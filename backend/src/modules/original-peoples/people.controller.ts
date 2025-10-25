@@ -18,7 +18,6 @@ import { CreatePeopleDto } from './dtos/create-people.dto';
 import { UpdatePeopleDto } from './dtos/update-people.dto';
 import { OriginalPeoplesService } from './people.service';
 
-@UseGuards(JwtAuthGuard)
 @Controller('original-peoples')
 export class OriginalPeoplesController {
   constructor(private originalPeoplesService: OriginalPeoplesService) {}
@@ -40,15 +39,15 @@ export class OriginalPeoplesController {
     return originalPeople;
   }
 
-  @Post('create')
-  @UseGuards(RolesGuard)
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async create(@Body() data: CreatePeopleDto) {
     return await this.originalPeoplesService.create(data);
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async patch(@Param('id') id: string, @Body() data: UpdatePeopleDto) {
     const numericId = parseInt(id, 10);
@@ -59,7 +58,7 @@ export class OriginalPeoplesController {
   }
 
   @Put(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async update(@Param('id') id: string, @Body() data: UpdatePeopleDto) {
     const numericId = parseInt(id, 10);
@@ -70,7 +69,7 @@ export class OriginalPeoplesController {
   }
 
   @Delete(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async remove(@Param('id') id: string) {
     const numericId = parseInt(id, 10);

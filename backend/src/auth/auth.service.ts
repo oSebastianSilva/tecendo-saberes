@@ -18,11 +18,8 @@ export class AuthService {
   async signIn(
     email: string,
     password: string,
-  ): Promise<{
-    access_token: string;
-    user: { id: number; username: string; email: string; role: string };
-  }> {
-    const user = await this.usersService.find({ email });
+  ): Promise<{ access_token: string }> {
+    const user = await this.usersService.findByEmailWithPassword(email);
 
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Credenciais inválidas!');
@@ -34,45 +31,32 @@ export class AuthService {
       email: user.email,
       role: user.role,
     };
-    const token = await this.jwtService.signAsync(payload);
 
     return {
-      access_token: token,
-      user: {
-        id: user.id,
-        username: user.name,
-        email: user.email,
-        role: user.role,
-      },
+      access_token: await this.jwtService.signAsync(payload),
     };
   }
 
   async signUp(data: RegisterDto) {
-    const userExists = await this.usersService.find({ email: data.email });
+    const userExists = await this.usersService.findByEmailWithPassword(
+      data.email,
+    );
 
     if (userExists) {
       throw new BadRequestException('O email já está cadastrado.');
     }
 
-    const hashedPassword = await bcrypt.hash(data.password, 10);
+    const user = await this.usersService.create(data);
 
-    const user = await this.usersService.create({
-      name: data.name,
-      email: data.email,
-      dateBirth: data.dateBirth,
-      password: hashedPassword,
-    });
-
-    const payload = { sub: user.id, email: user.email, role: user.role };
-    const token = await this.jwtService.signAsync(payload);
+    const payload = {
+      sub: user.id,
+      username: user.name,
+      email: user.email,
+      role: user.role,
+    };
 
     return {
-      access_token: token,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-      },
+      access_token: await this.jwtService.signAsync(payload),
     };
   }
 }

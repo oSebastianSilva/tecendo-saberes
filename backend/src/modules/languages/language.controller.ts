@@ -18,7 +18,6 @@ import { CreateLanguageDto } from './dtos/create-language.dto';
 import { UpdateLanguageDto } from './dtos/update-language.dto';
 import { LanguagesService } from './language.service';
 
-@UseGuards(JwtAuthGuard)
 @Controller('languages')
 export class LanguagesController {
   constructor(private languagesService: LanguagesService) {}
@@ -40,15 +39,15 @@ export class LanguagesController {
     return language;
   }
 
-  @Post('create')
-  @UseGuards(RolesGuard)
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async create(@Body() data: CreateLanguageDto) {
     return await this.languagesService.create(data);
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async patch(@Param('id') id: string, @Body() data: UpdateLanguageDto) {
     const numericId = parseInt(id, 10);
@@ -59,7 +58,7 @@ export class LanguagesController {
   }
 
   @Put(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async update(@Param('id') id: string, @Body() data: UpdateLanguageDto) {
     const numericId = parseInt(id, 10);
@@ -70,7 +69,7 @@ export class LanguagesController {
   }
 
   @Delete(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async remove(@Param('id') id: string) {
     const numericId = parseInt(id, 10);

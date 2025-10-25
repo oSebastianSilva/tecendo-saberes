@@ -33,11 +33,11 @@ let AuthController = class AuthController {
         }
     }
     async login(data) {
-        const user = await this.authService.signIn(data.email, data.password);
-        if (!user) {
+        const result = await this.authService.signIn(data.email, data.password);
+        if (!result) {
             throw new common_1.UnauthorizedException('Credenciais inválidas');
         }
-        return this.authService.signIn(data.email, data.password);
+        return result;
     }
 };
 exports.AuthController = AuthController;

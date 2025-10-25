@@ -47,21 +47,18 @@ export default function TerminologiesPage() {
     try {
       const token = localStorage.getItem("token");
 
-      if (!token) {
-        setError("Você precisa estar logado para acessar este conteúdo.");
-        setLoading(false);
-        return;
+      const headers: HeadersInit = {
+        "Content-Type": "application/json",
+      };
+
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
       }
 
       const res = await fetch("http://localhost:4000/terminologies", {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers,
         cache: "no-store",
       });
-
-      if (handleAuthError(res.status, router)) return;
 
       if (!res.ok) {
         let errorMessage = `Falha ao carregar terminologias (Status: ${res.status})`;
@@ -86,7 +83,7 @@ export default function TerminologiesPage() {
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     fetchTerminologies();
@@ -111,6 +108,7 @@ export default function TerminologiesPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      // A verificação de autenticação AINDA É NECESSÁRIA AQUI
       if (handleAuthError(res.status, router)) return;
 
       if (!res.ok) {
@@ -146,6 +144,15 @@ export default function TerminologiesPage() {
     setEditingTerminology(null);
   };
 
+  const filteredTerminologies = terminologies.filter(
+    (terminology) =>
+      terminology.term.toLowerCase().includes(mainSearchTerm.toLowerCase()) ||
+      terminology.definition
+        .toLowerCase()
+        .includes(mainSearchTerm.toLowerCase()) ||
+      terminology.context.toLowerCase().includes(mainSearchTerm.toLowerCase())
+  );
+
   if (loading) {
     return (
       <div className="container d-flex flex-column align-items-center justify-content-center vh-100 text-primary">
@@ -163,31 +170,28 @@ export default function TerminologiesPage() {
 
   if (error) {
     return (
-      <div className="container w-100 min-vh-100 pt-5 mt-5">
-        <div className="alert alert-info shadow-sm" role="alert">
-          <h4 className="alert-heading mb-3">
-            <i className="bi bi-emoji-astonished me-2 fs-5"></i>
-            Sessão não iniciada...
-          </h4>
-          <p className="mb-0">{error}</p>
-          <hr className="my-2" />
-          <p className="mb-0">
-            Por favor, verifique sua conexão ou se você está logado. Se o
-            problema persistir, tente novamente mais tarde.
+      <div className="container d-flex flex-column justify-content-center align-items-center min-vh-100 text-center px-3">
+        <div
+          className="alert alert-warning shadow rounded-4 p-5 w-100"
+          style={{ maxWidth: "600px" }}
+        >
+          <div className="mb-3">
+            <i className="bi bi-exclamation-diamond-fill fs-1 text-warning"></i>
+          </div>
+          <h3 className="fw-bold mb-3">Ocorreu um erro inesperado...</h3>
+          <p className="text-muted mb-4">
+            Não foi possível carregar as informações no momento. Verifique sua
+            conexão ou tente novamente mais tarde.
           </p>
+          <div className="border rounded-3 p-3 text-start">
+            <p className="mb-0 small text-muted">
+              <strong>Detalhes técnicos:</strong> {error}
+            </p>
+          </div>
         </div>
       </div>
     );
   }
-
-  const filteredTerminologies = terminologies.filter(
-    (terminology) =>
-      terminology.term.toLowerCase().includes(mainSearchTerm.toLowerCase()) ||
-      terminology.definition
-        .toLowerCase()
-        .includes(mainSearchTerm.toLowerCase()) ||
-      terminology.context.toLowerCase().includes(mainSearchTerm.toLowerCase())
-  );
 
   return (
     <div className="container min-vh-100 py-5 mt-5">
@@ -212,15 +216,13 @@ export default function TerminologiesPage() {
       {/* Botão de "Novo" e campo de pesquisa */}
       <div className="mt-5 d-flex justify-content-between align-items-center gap-3">
         <div className="flex-grow-1">
-          {terminologies.length > 0 && (
-            <input
-              type="text"
-              className="form-control shadow-none"
-              placeholder="Pesquisar por termo, definição ou contexto..."
-              value={mainSearchTerm}
-              onChange={(e) => setMainSearchTerm(e.target.value)}
-            />
-          )}
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Pesquisar por termo, definição ou contexto..."
+            value={mainSearchTerm}
+            onChange={(e) => setMainSearchTerm(e.target.value)}
+          />
         </div>
         {isAdmin && !showCreateForm && !editingTerminology && (
           <button
@@ -239,13 +241,20 @@ export default function TerminologiesPage() {
       <div className="row row-cols-1 row-cols-md-1 row-cols-lg-3 g-4 mt-2">
         {/* Mensagem para quando não há terminologias */}
         {filteredTerminologies.length === 0 && !loading && (
-          <div className="col-12 w-100 mt-4">
-            <div className="alert alert-info text-center">
-              <i className="bi bi-info-circle me-2 fs-6"></i>
-              {mainSearchTerm
-                ? "Nenhuma terminologia encontrada para sua busca."
-                : "Nenhuma terminologia cadastrada ainda."}
-            </div>
+          <div className="col-12 w-100 text-muted">
+            {mainSearchTerm ? (
+              <div className="text-center py-4">
+                <i className="bi bi-question-square fs-1"></i>
+                <h4 className="mt-3">Nenhuma terminologia encontrada.</h4>
+                <p>Tente ajustar os termos da sua busca se necessário.</p>
+              </div>
+            ) : (
+              <div className="text-center py-4">
+                <i className="bi bi-exclamation-square fs-1"></i>
+                <h4 className="mt-3">Nenhuma terminologia cadastrada ainda.</h4>
+                <p>Novos serão adicionados em breve.</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -332,15 +341,12 @@ export default function TerminologiesPage() {
               </div>
 
               {/* Card Footer */}
-              {isAdmin && (
-                <div className="card-footer text-end bg-light border-0 d-flex justify-content-between align-items-center">
-                  <small className="text-muted">
-                    Atualizado em:{" "}
-                    {new Date(terminology.updatedAt).toLocaleDateString(
-                      "pt-BR"
-                    )}
-                  </small>
-
+              <div className="card-footer text-end border-0 d-flex justify-content-between align-items-center">
+                <small className="text-muted">
+                  Atualizado em:{" "}
+                  {new Date(terminology.updatedAt).toLocaleDateString("pt-BR")}
+                </small>
+                {isAdmin && (
                   <div>
                     {/* Botão de Edit */}
                     <button
@@ -361,8 +367,8 @@ export default function TerminologiesPage() {
                       <i className="bi bi-trash"></i>
                     </button>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         ))}

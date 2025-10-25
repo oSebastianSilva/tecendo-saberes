@@ -1,5 +1,6 @@
 "use client";
 
+import { jwtDecode } from "jwt-decode";
 import {
   createContext,
   ReactNode,
@@ -8,74 +9,94 @@ import {
   useState,
 } from "react";
 
+interface JwtPayload {
+  sub: number;
+  username: string;
+  email: string;
+  role: "ADMIN" | "USER";
+  exp: number;
+}
+
 interface AuthContextType {
   isAuthenticated: boolean;
-  userRole: string | null;
+  userRole: "ADMIN" | "USER" | null;
   username: string | null;
-  login: (token: string, role: string, username: string) => void;
+  userId: number | null;
+  login: (token: string) => void;
   logout: () => void;
+  updateUsername: (newUsername: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    if (typeof window !== "undefined") {
-      return !!localStorage.getItem("token");
-    }
-    return false;
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userRole, setUserRole] = useState<"ADMIN" | "USER" | null>(null);
+  const [username, setUsername] = useState<string | null>(null);
+  const [userId, setUserId] = useState<number | null>(null);
 
-  const [userRole, setUserRole] = useState<string | null>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("userRole");
-    }
-    return null;
-  });
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        const decoded = jwtDecode<JwtPayload>(token);
+        if (decoded.exp * 1000 > Date.now()) {
+          setIsAuthenticated(true);
+          setUserRole(decoded.role);
+          setUserId(decoded.sub);
 
-  const [username, setUsername] = useState<string | null>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("username");
+          const storedUsername = localStorage.getItem("username");
+          setUsername(storedUsername || decoded.username);
+        } else {
+          logout();
+        }
+      } catch (error) {
+        console.log("Token inválido, limpando sessão:", error);
+        logout();
+      }
     }
-    return null;
-  });
+  }, []);
 
-  const login = (token: string, role: string, username: string) => {
-    localStorage.setItem("token", token);
-    localStorage.setItem("userRole", role);
-    localStorage.setItem("username", username);
-    setIsAuthenticated(true);
-    setUserRole(role);
-    setUsername(username);
+  const login = (token: string) => {
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      localStorage.setItem("token", token);
+      localStorage.setItem("username", decoded.username);
+
+      setIsAuthenticated(true);
+      setUserRole(decoded.role);
+      setUsername(decoded.username);
+      setUserId(decoded.sub);
+    } catch (error) {
+      console.error("Falha ao processar o token durante o login:", error);
+    }
   };
 
   const logout = () => {
     localStorage.removeItem("token");
-    localStorage.removeItem("userRole");
     localStorage.removeItem("username");
     setIsAuthenticated(false);
     setUserRole(null);
     setUsername(null);
+    setUserId(null);
   };
 
-  useEffect(() => {
-    const syncAuth = () => {
-      const token = localStorage.getItem("token");
-      const role = localStorage.getItem("userRole");
-      const username = localStorage.getItem("username");
-      setIsAuthenticated(!!token);
-      setUserRole(role);
-      setUsername(username);
-    };
-    window.addEventListener("storage", syncAuth);
-    return () => {
-      window.removeEventListener("storage", syncAuth);
-    };
-  }, []);
+  const updateUsername = (newUsername: string) => {
+    localStorage.setItem("username", newUsername);
+    setUsername(newUsername);
+  };
 
   return (
     <AuthContext.Provider
-      value={{ isAuthenticated, userRole, username, login, logout }}
+      value={{
+        isAuthenticated,
+        userRole,
+        username,
+        userId,
+        login,
+        logout,
+        updateUsername,
+      }}
     >
       {children}
     </AuthContext.Provider>

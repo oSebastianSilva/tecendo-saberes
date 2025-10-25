@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 async function main() {
   const adminName = 'Administrador';
   const adminDateBirth = '01/01/1990';
-  const adminEmail = 'admin@test.com';
+  const adminEmail = 'contato@tecendosaberes.com';
   const adminPassword = 'adminkeypass123';
 
   console.log(`Tentando criar administrador com o e-mail: ${adminEmail}`);

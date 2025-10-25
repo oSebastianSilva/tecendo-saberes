@@ -1,84 +1,93 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
-  Put,
+  Request,
   UseGuards,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { Roles } from 'src/auth/roles.decorator';
 import { RolesGuard } from 'src/auth/roles.guard';
+import { AdminUpdateUserDto } from './dtos/admin-update.dto';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UpdateUserDto } from './dtos/update-user.dto';
 import { UsersService } from './users.service';
 
+interface RequestWithUser extends Request {
+  user: {
+    sub: number;
+    email: string;
+  };
+}
+
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) {}
 
-  @Get()
-  @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN)
-  async findAll() {
-    return await this.usersService.get();
+  @Get('profile/me')
+  getProfile(@Request() req: RequestWithUser) {
+    return req.user;
   }
 
   @Get(':id')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
-  async find(@Param('id') id: string) {
-    const numericId = parseInt(id, 10);
-    if (isNaN(numericId)) {
-      throw new BadRequestException('Invalid ID');
-    }
-    const user = await this.usersService.find({ id: numericId });
-    return user;
+  findOneById(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.findOne({ id });
   }
 
-  @Post('create')
+  @Patch('profile/me')
+  updateProfile(
+    @Request() req: RequestWithUser,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    const userId = req.user.sub;
+    return this.usersService.update(userId, updateUserDto);
+  }
+
+  @Get()
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
-  async create(@Body() data: CreateUserDto) {
-    return await this.usersService.create(data);
+  findAll() {
+    return this.usersService.findAll();
+  }
+
+  @Post()
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  create(@Body() createUserDto: CreateUserDto) {
+    return this.usersService.create(createUserDto);
   }
 
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
-  async patch(@Param('id') id: string, @Body() data: UpdateUserDto) {
-    const numericId = parseInt(id, 10);
-    if (isNaN(numericId)) {
-      throw new BadRequestException('ID inválido');
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() adminUpdateUserDto: AdminUpdateUserDto,
+    @Request() req: RequestWithUser,
+  ) {
+    const loggedInUserId = req.user.sub;
+    if (id === loggedInUserId && adminUpdateUserDto.role) {
+      throw new ForbiddenException(
+        'Administradores não podem alterar o próprio cargo.',
+      );
     }
-    return await this.usersService.update(numericId, data);
+    return this.usersService.update(id, adminUpdateUserDto);
   }
 
-  @Put('update/:id')
+  @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
-  async update(@Param('id') id: string, @Body() data: UpdateUserDto) {
-    const numericId = parseInt(id, 10);
-    if (isNaN(numericId)) {
-      throw new BadRequestException('Invalid ID');
-    }
-    return await this.usersService.update(numericId, data);
-  }
-
-  @Delete('delete/:id')
-  @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN)
-  async remove(@Param('id') id: string) {
-    const numericId = parseInt(id, 10);
-    if (isNaN(numericId)) {
-      throw new BadRequestException('Invalid ID');
-    }
-    return await this.usersService.delete(numericId);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.remove(id);
   }
 }

@@ -18,7 +18,7 @@ import { CreateRegionDto } from './dtos/create-region.dto';
 import { UpdateRegionDto } from './dtos/update-region.dto';
 import { RegionsService } from './region.service';
 
-@UseGuards(JwtAuthGuard)
+//@UseGuards(JwtAuthGuard)
 @Controller('regions')
 export class RegionsController {
   constructor(private regionsService: RegionsService) {}
@@ -40,15 +40,15 @@ export class RegionsController {
     return region;
   }
 
-  @Post('create')
-  @UseGuards(RolesGuard)
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async create(@Body() data: CreateRegionDto) {
     return await this.regionsService.create(data);
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async patch(@Param('id') id: string, @Body() data: UpdateRegionDto) {
     const numericId = parseInt(id, 10);
@@ -59,7 +59,7 @@ export class RegionsController {
   }
 
   @Put(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async update(@Param('id') id: string, @Body() data: UpdateRegionDto) {
     const numericId = parseInt(id, 10);
@@ -70,7 +70,7 @@ export class RegionsController {
   }
 
   @Delete(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async remove(@Param('id') id: string) {
     const numericId = parseInt(id, 10);

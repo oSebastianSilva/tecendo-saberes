@@ -11,7 +11,10 @@ type Region = {
   id: number;
   name: string;
   description: string;
-  location: string;
+  state: string;
+  municipalities: string;
+  geographicReference: string;
+  biome: string;
   createdAt: string;
   updatedAt: string;
   people: OriginalPeople[];
@@ -20,7 +23,10 @@ type Region = {
 interface RegionFormState {
   name: string;
   description: string;
-  location: string;
+  state: string;
+  municipalities: string;
+  geographicReference: string;
+  biome: string;
   peopleIds: number[];
 }
 
@@ -29,6 +35,36 @@ interface RegionFormProps {
   onSave: () => void;
   onCancel: () => void;
 }
+
+const brazilianStates = [
+  "Acre",
+  "Alagoas",
+  "Amapá",
+  "Amazonas",
+  "Bahia",
+  "Ceará",
+  "Distrito Federal",
+  "Espírito Santo",
+  "Goiás",
+  "Maranhão",
+  "Mato Grosso",
+  "Mato Grosso do Sul",
+  "Minas Gerais",
+  "Pará",
+  "Paraíba",
+  "Paraná",
+  "Pernambuco",
+  "Piauí",
+  "Rio de Janeiro",
+  "Rio Grande do Norte",
+  "Rio Grande do Sul",
+  "Rondônia",
+  "Roraima",
+  "Santa Catarina",
+  "São Paulo",
+  "Sergipe",
+  "Tocantins",
+].sort();
 
 export default function RegionForm({
   initialData,
@@ -41,8 +77,11 @@ export default function RegionForm({
 
   const [formState, setFormState] = useState<RegionFormState>({
     name: initialData?.name || "",
-    location: initialData?.location || "",
     description: initialData?.description || "",
+    state: initialData?.state || "",
+    municipalities: initialData?.municipalities || "",
+    geographicReference: initialData?.geographicReference || "",
+    biome: initialData?.biome || "",
     peopleIds: initialData?.people.map((p) => p.id) || [],
   });
 
@@ -90,6 +129,10 @@ export default function RegionForm({
     setFormState((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setFormState((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const id = parseInt(e.target.value, 10);
 
@@ -107,10 +150,19 @@ export default function RegionForm({
     setError(null);
 
     const isEditing = !!initialData;
+
     const url = isEditing
       ? `http://localhost:4000/regions/${initialData.id}`
       : "http://localhost:4000/regions";
+
     const method = isEditing ? "PATCH" : "POST";
+
+    // Trata campos vazios para enviar null ao backend
+    const payload = {
+      ...formState,
+      geographicReference: formState.geographicReference || null,
+      biome: formState.biome || null,
+    };
 
     try {
       const token = localStorage.getItem("token");
@@ -122,7 +174,7 @@ export default function RegionForm({
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(formState),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) throw new Error(await res.text());
@@ -175,23 +227,85 @@ export default function RegionForm({
               required
             />
           </div>
+
           <div className="mb-3">
             <label
-              htmlFor="location"
+              htmlFor="state"
               className="form-label fw-semibold text-muted ms-1"
             >
-              Localidade
+              Estado
+            </label>
+            <select
+              className="form-select rounded-2 py-2 px-3 fs-6 shadow-sm"
+              id="state"
+              name="state"
+              value={formState.state}
+              onChange={handleSelectChange}
+              required
+            >
+              <option value="" disabled>
+                Selecione um Estado...
+              </option>
+              {brazilianStates.map((state) => (
+                <option key={state} value={state}>
+                  {state}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mb-3">
+            <label
+              htmlFor="municipalities"
+              className="form-label fw-semibold text-muted ms-1"
+            >
+              Município(s)
             </label>
             <input
               className="form-control form-control-lg rounded-2 py-2 px-3 fs-6 shadow-sm"
-              id="location"
-              name="location"
-              placeholder="Lugar onde a região se encontra..."
-              value={formState.location}
+              id="municipalities"
+              name="municipalities"
+              placeholder="Cite municípios próximos..."
+              value={formState.municipalities}
               onChange={handleFormChange}
               required
             ></input>
           </div>
+
+          <div className="mb-3">
+            <label
+              htmlFor="geographicReference"
+              className="form-label fw-semibold text-muted ms-1"
+            >
+              Referência Geográfica (Opcional)
+            </label>
+            <input
+              className="form-control form-control-lg rounded-2 py-2 px-3 fs-6 shadow-sm"
+              id="geographicReference"
+              name="geographicReference"
+              placeholder="Descreva alguma característica do lugar..."
+              value={formState.geographicReference}
+              onChange={handleFormChange}
+            ></input>
+          </div>
+
+          <div className="mb-3">
+            <label
+              htmlFor="biome"
+              className="form-label fw-semibold text-muted ms-1"
+            >
+              Bioma (Opcional)
+            </label>
+            <input
+              className="form-control form-control-lg rounded-2 py-2 px-3 fs-6 shadow-sm"
+              id="biome"
+              name="biome"
+              placeholder="Ex: Caatinga..."
+              value={formState.biome}
+              onChange={handleFormChange}
+            ></input>
+          </div>
+
           <div className="mb-4">
             <label
               htmlFor="description"

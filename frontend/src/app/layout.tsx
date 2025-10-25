@@ -1,5 +1,6 @@
 import { Header } from "../components/header";
 import { AuthProvider } from "./contexts/auth.context";
+import { ThemeProvider } from "./contexts/theme.context";
 
 export default function RootLayout({
   children,
@@ -24,14 +25,16 @@ export default function RootLayout({
 
         <link
           rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
         />
       </head>
       <body>
-        <AuthProvider>
-          <Header />
-          {children}
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Header />
+            {children}
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

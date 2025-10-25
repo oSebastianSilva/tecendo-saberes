@@ -22,23 +22,23 @@ export class CreatePeopleDto {
   @IsArray()
   @IsNumber({}, { each: true })
   @Type(() => Number)
-  aspectsIds?: number[];
+  aspectIds?: number[];
 
   @IsOptional()
   @IsArray()
   @IsNumber({}, { each: true })
   @Type(() => Number)
-  languagesIds?: number[];
+  languageIds?: number[];
 
   @IsOptional()
   @IsArray()
   @IsNumber({}, { each: true })
   @Type(() => Number)
-  regionsIds?: number[];
+  regionIds?: number[];
 
   @IsOptional()
   @IsArray()
   @IsNumber({}, { each: true })
   @Type(() => Number)
-  terminologiesIds?: number[];
+  terminologyIds?: number[];
 }

@@ -25,7 +25,7 @@ export default function SignUp() {
       if (res.ok) {
         const data = await res.json();
 
-        login(data.access_token, data.user.role, data.user.name);
+        login(data.access_token);
         router.push("/");
       } else {
         const errorData = await res.json();
@@ -44,13 +44,20 @@ export default function SignUp() {
         className="p-5 rounded shadow"
         style={{ maxWidth: "400px", width: "100%" }}
       >
-        <h2 className="text-center mb-4 fw-bold">Cadastre-se</h2>
+        <h2 className="text-center mb-4 fw-bold">
+          <i className="bi bi-person-add me-2"></i>
+          Criar Conta
+        </h2>
+        <hr />
 
-        <div className="mb-3">
+        <div className="mb-2">
+          <label htmlFor="name" className="form-label text-dark-emphasis">
+            Nome
+          </label>
           <input
             type="text"
             className="form-control border-secondary"
-            placeholder="Nome de usuário"
+            placeholder="Seu nome de usuário"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -58,6 +65,9 @@ export default function SignUp() {
         </div>
 
         <div className="mb-2">
+          <label htmlFor="email" className="form-label text-dark-emphasis">
+            Email
+          </label>
           <input
             type="email"
             className="form-control border-secondary"
@@ -68,7 +78,7 @@ export default function SignUp() {
           />
         </div>
 
-        <div className="mb-3">
+        <div className="mb-2">
           <label htmlFor="date" className="form-label text-dark-emphasis">
             Data de nascimento
           </label>
@@ -83,10 +93,13 @@ export default function SignUp() {
         </div>
 
         <div className="mb-4">
+          <label htmlFor="password" className="form-label text-dark-emphasis">
+            Senha
+          </label>
           <input
             type="password"
             className="form-control border-secondary"
-            placeholder="Senha"
+            placeholder="Sua senha de 8 dígitos"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

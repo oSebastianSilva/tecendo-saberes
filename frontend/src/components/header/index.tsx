@@ -1,7 +1,3 @@
-// login credentials
-// admin: admin@test.com | pass: adminkeypass123
-// user: user@test.com | pass: user123
-
 "use client";
 
 import { useAuth } from "@/app/contexts/auth.context";
@@ -9,6 +5,7 @@ import { jwtDecode } from "jwt-decode";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
+import { ThemeSwitcher } from "../themeSwicher";
 
 interface JwtPayload {
   exp: number;
@@ -68,10 +65,7 @@ export function Header() {
 
   return (
     <header>
-      <nav
-        className="navbar bg-white fixed-top navbar-expand-lg border-bottom border-1 py-2 px-5"
-        data-bs-theme="light"
-      >
+      <nav className="navbar bg-body fixed-top navbar-expand-lg border-bottom border-1 py-2 px-5">
         <div className="container-fluid mx-5">
           {/* button collapse para responsividade */}
           <button
@@ -94,7 +88,7 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }`}
                   aria-current="page"
                   href="/"
@@ -110,7 +104,7 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/cultural-aspects")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }`}
                   aria-current="page"
                   href="/cultural-aspects"
@@ -125,7 +119,7 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/languages")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }`}
                   aria-current="page"
                   href="/languages"
@@ -140,7 +134,7 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/original-peoples")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }`}
                   aria-current="page"
                   href="/original-peoples"
@@ -155,7 +149,7 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/regions")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }`}
                   aria-current="page"
                   href="/regions"
@@ -170,7 +164,7 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/terminologies")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }`}
                   aria-current="page"
                   href="/terminologies"
@@ -180,6 +174,10 @@ export function Header() {
                 </Link>
               </li>
             </ul>
+
+            <div className="ms-auto">
+              <ThemeSwitcher />
+            </div>
           </div>
 
           {isAuthenticated ? (
@@ -187,12 +185,12 @@ export function Header() {
               <ul className="navbar-nav dropdown">
                 <li className="nav-item dropdown">
                   <button
-                    className="btn border-0 dropdown-toggle me-3"
+                    className="btn border-0 dropdown-toggle me-3 p-0"
                     type="button"
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                   >
-                    <i className="bi bi-person-circle me-2"></i>
+                    <i className="bi bi-person-check me-2"></i>
                     {"Olá, " + username}
                   </button>
 
@@ -203,7 +201,7 @@ export function Header() {
                         href="/profile"
                       >
                         <button
-                          className="btn text-start text-white w-100 rounded-0 px-3 py-1"
+                          className="btn text-start text-white w-100 rounded-0 px-2 py-1"
                           type="button"
                         >
                           <i className="bi bi-person-gear me-2"></i>
@@ -219,7 +217,7 @@ export function Header() {
                           href="/users"
                         >
                           <button
-                            className="btn text-start text-white w-100 rounded-0 px-3 py-1"
+                            className="btn text-start text-white w-100 rounded-0 px-2 py-1"
                             type="button"
                           >
                             <i className="bi bi-people me-2"></i>
@@ -234,7 +232,7 @@ export function Header() {
                     <li>
                       <hr className="dropdown-divider bg-secondary" />
                       <button
-                        className="btn btn-outline-danger border-0 rounded-0 w-100 text-start px-3 py-1"
+                        className="btn btn-outline-danger border-0 rounded-0 w-100 text-start px- py-1"
                         type="button"
                         onClick={handleLogout}
                       >
@@ -255,13 +253,13 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/login")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }
                   `}
                     aria-current="page"
                     href="/login"
                   >
-                    <i className="bi bi-person pe-2"></i>
+                    <i className="bi bi-person-lock pe-2"></i>
                     Entrar
                   </Link>
                 </li>
@@ -272,7 +270,7 @@ export function Header() {
                     ${
                       isLinkActive(pathname, "/register")
                         ? "text-primary link-underline-primary"
-                        : "text-dark link-underline-dark"
+                        : "text-body-emphasis link-underline"
                     }
                   `}
                     aria-current="page"

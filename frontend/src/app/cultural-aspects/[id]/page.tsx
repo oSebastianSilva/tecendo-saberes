@@ -38,10 +38,7 @@ export default function CulturalAspectDetailPage() {
     setError(null);
     try {
       const token = localStorage.getItem("token");
-      if (!token) {
-        setError("Você precisa estar logado para ver este aspecto cultural.");
-        return;
-      }
+
       const res = await fetch(`http://localhost:4000/cultural-aspects/${id}`, {
         headers: {
           "Content-Type": "application/json",
@@ -107,23 +104,24 @@ export default function CulturalAspectDetailPage() {
 
   if (error) {
     return (
-      <div className="container w-100 min-vh-100 pt-5 mt-5">
-        <div className="alert alert-danger text-center shadow-sm" role="alert">
-          <h4 className="alert-heading">
-            <i className="bi bi-exclamation-triangle-fill me-2"></i>Ops! Algo
-            deu errado.
-          </h4>
-          <p className="mb-0">{error}</p>
-          <hr className="my-2" />
-          <p className="mb-0">
-            Por favor, verifique sua conexão ou se você está logado. Se o
-            problema persistir, tente novamente mais tarde.
+      <div className="container d-flex flex-column justify-content-center align-items-center min-vh-100 text-center px-3">
+        <div
+          className="alert alert-warning shadow rounded-4 p-5 w-100"
+          style={{ maxWidth: "600px" }}
+        >
+          <div className="mb-3">
+            <i className="bi bi-exclamation-diamond-fill fs-1 text-warning"></i>
+          </div>
+          <h3 className="fw-bold mb-3">Ocorreu um erro inesperado...</h3>
+          <p className="text-muted mb-4">
+            Não foi possível carregar as informações no momento. Verifique sua
+            conexão ou tente novamente mais tarde.
           </p>
-          {error.includes("logado") && (
-            <Link href="/login" className="btn btn-primary mt-3">
-              Fazer login
-            </Link>
-          )}
+          <div className="border rounded-3 p-3 text-start">
+            <p className="mb-0 small text-muted">
+              <strong>Detalhes técnicos:</strong> {error}
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -155,6 +153,10 @@ export default function CulturalAspectDetailPage() {
             <h2 className="card-title text-primary mb-4 fw-bold">
               {aspect.name}
             </h2>
+            <small className="text-muted">
+              Atualizado em:{" "}
+              {new Date(aspect.updatedAt).toLocaleDateString("pt-BR")}
+            </small>
             <h6 className="card-subtitle text-muted mb-2 mt-3 fw-bold">
               Descrição:
             </h6>
@@ -176,8 +178,8 @@ export default function CulturalAspectDetailPage() {
             )}
           </div>
           <div className="card-footer bg-body border-top-0 mt-3">
-            {isAdmin && (
-              <div className="d-flex justify-content-between align-items-center mt-3">
+            <div className="d-flex justify-content-between align-items-center mt-3">
+              {isAdmin && (
                 <div>
                   <button
                     className="btn btn-primary rounded-2 me-2"
@@ -192,15 +194,14 @@ export default function CulturalAspectDetailPage() {
                     <i className="bi bi-trash me-2"></i>Deletar
                   </button>
                 </div>
-
-                <Link
-                  href="/cultural-aspects"
-                  className="btn btn-outline-dark rounded-2"
-                >
-                  <i className="bi bi-arrow-left-square me-2"></i>Voltar
-                </Link>
-              </div>
-            )}
+              )}
+              <Link
+                href="/cultural-aspects"
+                className="btn btn-outline-secondary rounded-2"
+              >
+                <i className="bi bi-arrow-left-square me-2"></i>Voltar
+              </Link>
+            </div>
           </div>
         </div>
       )}

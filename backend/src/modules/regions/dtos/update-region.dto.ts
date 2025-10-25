@@ -1,5 +1,11 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class UpdateRegionDto {
   @IsString()
@@ -9,7 +15,20 @@ export class UpdateRegionDto {
   description?: string;
 
   @IsString()
-  location?: string;
+  @IsNotEmpty()
+  state?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  municipalities?: string;
+
+  @IsString()
+  @IsOptional()
+  biome?: string;
+
+  @IsString()
+  @IsOptional()
+  geographicReference?: string;
 
   @IsOptional()
   @IsArray()

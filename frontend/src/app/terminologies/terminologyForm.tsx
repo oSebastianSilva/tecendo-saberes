@@ -261,7 +261,7 @@ export default function TerminologyForm({
                       <input
                         type="text"
                         className="form-control shadow-none"
-                        placeholder="Pesquisar línguas..."
+                        placeholder="Pesquisar língua..."
                         value={languageSearchTerm}
                         onChange={(e) => setLanguageSearchTerm(e.target.value)}
                       />

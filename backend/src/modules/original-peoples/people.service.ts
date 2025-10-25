@@ -36,32 +36,31 @@ export class OriginalPeoplesService {
   }
 
   async create(data: CreatePeopleDto): Promise<OriginalPeople> {
-    const { aspectsIds, languagesIds, regionsIds, terminologiesIds, ...rest } =
-      data;
+    const { aspectIds, languageIds, regionIds, terminologyIds, ...rest } = data;
     return this.prisma.originalPeople.create({
       data: {
         ...rest,
-        culturalAspects: aspectsIds
+        culturalAspects: aspectIds
           ? {
-              connect: aspectsIds.map((id) => ({ id })),
+              connect: aspectIds.map((id) => ({ id })),
             }
           : undefined,
 
-        languages: languagesIds
+        languages: languageIds
           ? {
-              connect: languagesIds.map((id) => ({ id })),
+              connect: languageIds.map((id) => ({ id })),
             }
           : undefined,
 
-        regions: regionsIds
+        regions: regionIds
           ? {
-              connect: regionsIds.map((id) => ({ id })),
+              connect: regionIds.map((id) => ({ id })),
             }
           : undefined,
 
-        terminologies: terminologiesIds
+        terminologies: terminologyIds
           ? {
-              connect: terminologiesIds.map((id) => ({ id })),
+              connect: terminologyIds.map((id) => ({ id })),
             }
           : undefined,
       },
@@ -75,8 +74,7 @@ export class OriginalPeoplesService {
   }
 
   async update(id: number, data: UpdatePeopleDto): Promise<OriginalPeople> {
-    const { aspectsIds, languagesIds, regionsIds, terminologiesIds, ...rest } =
-      data;
+    const { aspectIds, languageIds, regionIds, terminologyIds, ...rest } = data;
     const existing = await this.prisma.originalPeople.findUnique({
       where: { id },
     });
@@ -89,37 +87,37 @@ export class OriginalPeoplesService {
       data: {
         ...rest,
         culturalAspects:
-          aspectsIds !== undefined
+          aspectIds !== undefined
             ? {
-                set: aspectsIds.map((aspectsId) => ({
-                  id: aspectsId,
+                set: aspectIds.map((aspectId) => ({
+                  id: aspectId,
                 })),
               }
             : undefined,
 
         languages:
-          languagesIds !== undefined
+          languageIds !== undefined
             ? {
-                set: languagesIds.map((languagesId) => ({
-                  id: languagesId,
+                set: languageIds.map((languageId) => ({
+                  id: languageId,
                 })),
               }
             : undefined,
 
         regions:
-          regionsIds !== undefined
+          regionIds !== undefined
             ? {
-                set: regionsIds.map((regionsId) => ({
-                  id: regionsId,
+                set: regionIds.map((regionId) => ({
+                  id: regionId,
                 })),
               }
             : undefined,
 
         terminologies:
-          terminologiesIds !== undefined
+          terminologyIds !== undefined
             ? {
-                set: terminologiesIds.map((terminologiesId) => ({
-                  id: terminologiesId,
+                set: terminologyIds.map((terminologyId) => ({
+                  id: terminologyId,
                 })),
               }
             : undefined,

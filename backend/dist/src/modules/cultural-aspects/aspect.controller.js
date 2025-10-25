@@ -79,8 +79,8 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CulturalAspectsController.prototype, "find", null);
 __decorate([
-    (0, common_1.Post)('create'),
-    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, common_1.Post)(),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -89,7 +89,7 @@ __decorate([
 ], CulturalAspectsController.prototype, "create", null);
 __decorate([
     (0, common_1.Patch)(':id'),
-    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -99,7 +99,7 @@ __decorate([
 ], CulturalAspectsController.prototype, "patch", null);
 __decorate([
     (0, common_1.Put)(':id'),
-    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -109,7 +109,7 @@ __decorate([
 ], CulturalAspectsController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
-    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -117,7 +117,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CulturalAspectsController.prototype, "remove", null);
 exports.CulturalAspectsController = CulturalAspectsController = __decorate([
-    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('cultural-aspects'),
     __metadata("design:paramtypes", [aspect_service_1.CulturalAspectsService])
 ], CulturalAspectsController);

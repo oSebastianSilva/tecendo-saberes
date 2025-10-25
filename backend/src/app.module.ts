@@ -10,6 +10,7 @@ import { RegionsModule } from './modules/regions/region.module';
 import { TerminologiesModule } from './modules/terminologies/terminologies.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
+import { PasswordResetModule } from './password-reset/password-reset.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { UsersModule } from './users/users.module';
     RegionsModule,
     TerminologiesModule,
     UsersModule,
+    PasswordResetModule,
   ],
   controllers: [AppController],
   providers: [AppService],

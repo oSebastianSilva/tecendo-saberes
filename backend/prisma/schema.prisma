@@ -24,14 +24,26 @@ enum Role {
 }
 
 model User {
+  id                    Int                    @id @default(autoincrement())
+  name                  String
+  dateBirth             String
+  email                 String                 @unique
+  password              String
+  role                  Role                   @default(USER)
+  passwordResetRequests PasswordResetRequest[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @default(now()) @updatedAt
+}
+
+model PasswordResetRequest {
   id        Int      @id @default(autoincrement())
-  name      String
-  dateBirth String
-  email     String   @unique
-  password  String
-  role      Role     @default(USER)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String   @default("PENDENTE")
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
+
+  @@map("password_reset_requests")
 }
 
 model OriginalPeople {
@@ -70,13 +82,16 @@ model Terminology {
 }
 
 model Region {
-  id          Int              @id @default(autoincrement())
-  name        String
-  description String
-  location    String
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @default(now()) @updatedAt
-  people      OriginalPeople[]
+  id                  Int              @id @default(autoincrement())
+  name                String
+  state               String
+  municipalities      String
+  geographicReference String?
+  biome               String?
+  description         String
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @default(now()) @updatedAt
+  people              OriginalPeople[]
 }
 
 model CulturalAspect {
